@@ -1,0 +1,78 @@
+<form appValidate ngNoForm (validSubmit)="save()" class="dialog-form">
+  <h2>Edit profile</h2>
+  <p class="muted">Fields marked * are required.</p>
+
+  <div class="body">
+    <div class="field">
+      <label for="edit-member-dialog-name">Name *</label
+      ><input
+        id="edit-member-dialog-name"
+        required
+        maxlength="100"
+        class="input"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+      />
+    </div>
+
+    <div class="field">
+      <label for="edit-member-dialog-email">Email *</label
+      ><input
+        id="edit-member-dialog-email"
+        required
+        maxlength="150"
+        pattern=".+@.+[.].+"
+        title="Use an email like name@example.com."
+        autocomplete="email"
+        class="input"
+        type="email"
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event)"
+      />
+    </div>
+
+    <div class="field">
+      <label for="edit-member-dialog-phone">Phone</label
+      ><input
+        id="edit-member-dialog-phone"
+        type="tel"
+        maxlength="30"
+        title="Use 7 to 15 digits, with an optional country code."
+        class="input"
+        [ngModel]="phone()"
+        (ngModelChange)="phone.set($event)"
+      />
+    </div>
+
+    <div class="field">
+      <label for="edit-member-dialog-address">Address</label
+      ><input
+        id="edit-member-dialog-address"
+        maxlength="250"
+        class="input"
+        [ngModel]="address()"
+        (ngModelChange)="address.set($event)"
+      />
+    </div>
+
+    <div class="field">
+      <label for="edit-member-dialog-branch">Branch *</label
+      ><select
+        id="edit-member-dialog-branch"
+        required
+        class="input"
+        [ngModel]="branch()"
+        (ngModelChange)="branch.set($event)"
+      >
+        <option value="Downtown Branch">Downtown Branch</option>
+        <option value="Uptown Branch">Uptown Branch</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" type="button" (click)="ref.close()">Cancel</button>
+
+    <button class="btn primary" type="submit">Save Changes</button>
+  </div>
+</form>
