@@ -1,0 +1,81 @@
+<form ngNoForm appValidate (validSubmit)="save()" class="dialog-form">
+  <h2>Add member</h2>
+  <p class="muted">Start a membership today. All fields are required.</p>
+  <div class="body">
+    <div class="field">
+      <label for="new-name">Full name</label
+      ><input
+        id="new-name"
+        class="input"
+        required
+        maxlength="150"
+        autocomplete="name"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+      />
+    </div>
+    <div class="field">
+      <label for="new-email">Email address</label
+      ><input
+        id="new-email"
+        class="input"
+        type="email"
+        autocomplete="email"
+        maxlength="150"
+        required
+        pattern=".+@.+[.].+"
+        title="Use an email like name@example.com."
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event); error.set('')"
+      />
+      @if (error()) {
+        <small class="error" role="alert">{{ error() }}</small>
+      }
+    </div>
+    <div class="field">
+      <label for="new-branch">Home branch</label
+      ><select
+        class="select"
+        id="new-branch"
+        required
+        [ngModel]="branch()"
+        (ngModelChange)="branch.set($event); planId.set('')"
+      >
+        <option value="">Select a branch</option>
+        <option>Downtown Branch</option>
+        <option>Uptown Branch</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="new-plan">Membership plan</label
+      ><select
+        id="new-plan"
+        class="select"
+        required
+        [ngModel]="planId()"
+        (ngModelChange)="planId.set($event)"
+      >
+        <option value="">Select a published plan</option>
+        @for (p of plans(); track p.id) {
+          <option [value]="p.id">
+            {{ p.name }} · {{ p.price | currency }} / {{ p.durationMonths }} mo
+          </option>
+        }
+      </select>
+      @if (options.loading()) {
+        <p role="status">Loading plans…</p>
+      } @else if (options.error()) {
+        <p role="alert">
+          {{ options.error() }}
+          <button type="button" class="link" (click)="options.retry()">Retry</button>
+        </p>
+      } @else if (branch() && !plans().length) {
+        <small class="error">Publish a plan for this branch before adding a member.</small>
+      }
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" (click)="ref.close()">Cancel</button
+    ><button type="submit" class="btn primary">Add member</button>
+  </div>
+</form>
