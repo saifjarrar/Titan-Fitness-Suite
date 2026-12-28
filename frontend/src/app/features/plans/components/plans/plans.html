@@ -1,0 +1,93 @@
+<div class="page directory">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Plans</h1>
+      <p class="page-subtitle">Manage membership plans and access rules.</p>
+    </div>
+    <a class="btn primary" routerLink="/plans/new"><app-icon name="plus" [size]="18" /> Add Plan</a>
+  </div>
+  <div class="toolbar">
+    <input
+      class="input"
+      style="max-width: 300px"
+      placeholder="Search plans..."
+      aria-label="Search plans"
+      #searchInput
+      [value]="service.search()"
+      (input)="service.setSearch(searchInput.value)"
+    /><select
+      class="select"
+      style="max-width: 180px"
+      aria-label="Filter by duration"
+      #durationInput
+      [value]="service.duration()"
+      (change)="service.setDuration(durationInput.value)"
+    >
+      <option value="">All durations</option>
+      <option value="1">1 month</option>
+      <option value="12">12 months</option></select
+    ><select
+      class="select"
+      style="max-width: 180px"
+      aria-label="Filter by access"
+      #accessInput
+      [value]="service.access()"
+      (change)="service.setAccess(accessInput.value)"
+    >
+      <option value="">All access</option>
+      <option>All Branches</option>
+      <option>Downtown Only</option>
+    </select>
+  </div>
+  <section class="card table-wrap">
+    <table class="responsive-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Price</th>
+          <th>Duration</th>
+          <th>Access</th>
+          <th>Published</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of directory.data().items; track p.id) {
+          <tr>
+            <td>
+              <a class="link" [routerLink]="['/plans', p.id]"
+                ><span class="avatar"><app-icon name="plans" [size]="18" /></span>{{ p.name }}</a
+              >
+            </td>
+            <td data-label="Price">{{ p.price | currency }}</td>
+            <td data-label="Duration">
+              {{ p.durationMonths }} {{ p.durationMonths === 1 ? 'month' : 'months' }}
+            </td>
+            <td data-label="Access">{{ p.accessScope }}</td>
+            <td data-label="Published">
+              <span class="badge" [class.active]="p.isPublished">{{
+                p.isPublished ? 'Published' : 'Draft'
+              }}</span>
+            </td>
+            <td><a class="link" [routerLink]="['/plans', p.id, 'edit']">Edit</a></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (directory.loading()) {
+      <p class="empty" role="status">Loading plans…</p>
+    } @else if (directory.error()) {
+      <p class="empty" role="alert">
+        {{ directory.error() }} <button class="link" (click)="directory.retry()">Retry</button>
+      </p>
+    } @else if (!directory.data().total) {
+      <p class="empty">No plans match. Try another search or filter.</p>
+    }
+    <app-paginator
+      [total]="directory.data().total"
+      [pageSize]="service.pageSize()"
+      [page]="service.page()"
+      (pageChange)="service.page.set($event)"
+    />
+  </section>
+</div>
