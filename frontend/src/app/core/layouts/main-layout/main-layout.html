@@ -1,0 +1,194 @@
+<div class="shell" [class.mini]="collapsed() && !mobile()">
+  @if (menuOpen()) {
+    <button tabindex="-1" class="backdrop" aria-label="Dismiss menu" (click)="dismiss()"></button>
+  }
+  <aside
+    id="sidebar"
+    aria-label="Workspace navigation"
+    [class.open]="menuOpen()"
+    [attr.inert]="mobile() && !menuOpen() ? '' : null"
+  >
+    <a class="brand" routerLink="/dashboard" aria-label="Titan Fitness home" (click)="dismiss()">
+      <svg width="39" height="35" viewBox="0 0 44 38" fill="currentColor" aria-hidden="true">
+        <path d="M5 3h38l-4 8H1zM15 15h10L15 36H5zM28 15h9l-4 8h-9z" />
+      </svg>
+      <span>TITAN <em>FITNESS</em></span></a
+    >
+    <button class="mobile close" #closeButton aria-label="Close navigation" (click)="dismiss()">
+      <app-icon name="close" />
+    </button>
+    <button
+      class="checkin btn primary"
+      (click)="openCheckin()"
+      aria-label="New check-in"
+      title="New check-in"
+    >
+      <app-icon name="checkin" /><span>New check-in</span>
+    </button>
+    <nav aria-label="Main navigation">
+      <small>Workspace</small>
+      @for (tab of navigation; track tab.path) {
+        <a
+          [routerLink]="'/' + tab.path"
+          routerLinkActive="selected"
+          ariaCurrentWhenActive="page"
+          [attr.aria-label]="tab.text"
+          [title]="tab.text"
+          (click)="dismiss()"
+          ><app-icon [name]="tab.path" /><span>{{ tab.text }}</span></a
+        >
+      }
+    </nav>
+    <nav aria-label="Shortcuts">
+      <small>Shortcuts</small
+      ><a
+        routerLink="/classes/new"
+        aria-label="Schedule class"
+        title="Schedule class"
+        (click)="dismiss()"
+        ><app-icon name="plus" /><span>Schedule class</span></a
+      ><a
+        routerLink="/classes/book-session-member"
+        aria-label="Book session"
+        title="Book session"
+        (click)="dismiss()"
+        ><app-icon name="ticket" /><span>Book session</span></a
+      >
+    </nav>
+    <div class="side-end">
+      <button
+        class="account"
+        (click)="manageAccess(true)"
+        [attr.aria-label]="auth.session()?.isOwner ? 'Manage accounts' : 'My profile'"
+        [title]="auth.session()?.isOwner ? 'Manage accounts' : 'My profile'"
+      >
+        <app-icon name="members" /><span>{{
+          auth.session()?.isOwner ? 'Accounts' : 'My profile'
+        }}</span>
+      </button>
+      <button class="account" (click)="auth.logout()" aria-label="Sign out" title="Sign out">
+        <app-icon name="arrow" /><span>Sign out</span>
+      </button>
+      <button
+        class="shrink"
+        (click)="collapsed.set(!collapsed())"
+        [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      >
+        <app-icon name="panel" [size]="18" /><span>Collapse sidebar</span>
+      </button>
+    </div>
+  </aside>
+  <div class="main" [attr.inert]="menuOpen() ? '' : null">
+    <header>
+      <button
+        class="mobile"
+        #navToggle
+        aria-label="Open navigation"
+        title="Open menu"
+        aria-controls="sidebar"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="openMenu()"
+      >
+        <app-icon name="menu" />
+      </button>
+      <div class="lookup">
+        <app-icon name="search" /><input
+          #search
+          type="search"
+          [placeholder]="mobile() ? 'Search…' : 'Search members, classes, trainers…'"
+          aria-label="Search all records"
+          autocomplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="matches"
+          [attr.aria-expanded]="!!query().trim()"
+          [attr.aria-activedescendant]="results().length ? 'result-' + selected() : null"
+          [value]="query()"
+          (input)="query.set(search.value); selected.set(0)"
+          (keydown.arrowdown)="move(1, $event)"
+          (keydown.arrowup)="move(-1, $event)"
+          (keydown.enter)="choose()"
+          (keydown.tab)="query.set('')"
+        />
+        <kbd>Ctrl K</kbd>
+        @if (query().trim()) {
+          <div class="pop" id="matches" role="listbox">
+            @for (item of results(); track item.linkPath; let i = $index) {
+              <a
+                [id]="'result-' + i"
+                role="option"
+                [attr.aria-selected]="selected() === i"
+                [routerLink]="item.linkPath"
+                (click)="dismiss()"
+                >{{ item.label }}<small>{{ item.detail }}</small></a
+              >
+            } @empty {
+              <p role="status">
+                {{
+                  workspace.search.loading()
+                    ? 'Searching…'
+                    : workspace.search.error() ||
+                      'No matching
+            records'
+                }}
+              </p>
+            }
+          </div>
+        }
+      </div>
+      <div class="alerts">
+        <button
+          aria-label="Notifications"
+          [attr.aria-expanded]="noticesOpen()"
+          (click)="noticesOpen.set(!noticesOpen())"
+        >
+          <app-icon name="bell" [size]="21" />
+          @if (workspace.reminders.data().length) {
+            <i></i>
+          }
+        </button>
+        @if (noticesOpen()) {
+          <div class="pop">
+            <b>Needs attention</b>
+            @for (item of workspace.reminders.data(); track item.linkPath) {
+              <a [routerLink]="item.linkPath" (click)="dismiss()"
+                >{{ item.label }}<small>{{ item.detail }}</small></a
+              >
+            } @empty {
+              <p>
+                {{
+                  workspace.reminders.loading()
+                    ? 'Loading…'
+                    : workspace.reminders.error() ||
+                      "You're
+            all caught up."
+                }}
+              </p>
+            }
+          </div>
+        }
+      </div>
+      <button
+        type="button"
+        class="person"
+        (click)="manageAccess()"
+        title="My profile"
+        aria-label="My profile"
+      >
+        <span class="avatar">{{ auth.session()?.email?.slice(0, 2)?.toUpperCase() }}</span>
+        <div class="identity">
+          {{ auth.session()?.email
+          }}<small>{{ auth.session()?.isOwner ? 'Owner' : 'Gym manager' }}</small>
+        </div>
+      </button>
+    </header>
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+</div>
+<div role="status" aria-live="polite">
+  @if (toast.message()) {
+    <div class="toast"><app-icon name="check" /> {{ toast.message() }}</div>
+  }
+</div>
