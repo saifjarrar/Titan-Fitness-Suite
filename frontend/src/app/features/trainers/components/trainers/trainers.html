@@ -1,0 +1,94 @@
+<div class="page directory">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Trainers</h1>
+      <p class="page-subtitle">Manage trainers and instructors.</p>
+    </div>
+    <a class="btn primary" routerLink="/trainers/new"
+      ><app-icon name="plus" [size]="18" /> Add Trainer</a
+    >
+  </div>
+  <div class="toolbar">
+    <input
+      class="input"
+      style="max-width: 300px"
+      placeholder="Search trainers..."
+      aria-label="Search trainers"
+      #searchInput
+      [value]="service.search()"
+      (input)="service.setSearch(searchInput.value)"
+    /><select
+      class="select"
+      style="max-width: 180px"
+      aria-label="Filter by branch"
+      #branchInput
+      [value]="service.branch()"
+      (change)="service.setBranch(branchInput.value)"
+    >
+      <option value="">All branches</option>
+      <option>Downtown Branch</option>
+      <option>Uptown Branch</option></select
+    ><select
+      class="select"
+      style="max-width: 150px"
+      aria-label="Filter by status"
+      #statusInput
+      [value]="service.status()"
+      (change)="service.setStatus(statusInput.value)"
+    >
+      <option value="">All status</option>
+      <option>Active</option>
+      <option>Inactive</option>
+    </select>
+  </div>
+  <section class="card table-wrap">
+    <table class="responsive-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Specialty</th>
+          <th>Branch</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of directory.data().items; track t.id) {
+          <tr>
+            <td>
+              <a class="link" [routerLink]="['/trainers', t.id]"
+                ><span aria-hidden="true" class="avatar">{{ t.name.slice(0, 1) }}</span
+                >{{ t.name }}</a
+              >
+            </td>
+            <td data-label="Specialty">{{ t.specialty }}</td>
+            <td data-label="Branch">{{ t.branch }}</td>
+            <td data-label="Email">{{ t.email }}</td>
+            <td data-label="Status">
+              <span class="badge" [class.active]="t.isActive">{{
+                t.isActive ? 'Active' : 'Inactive'
+              }}</span>
+            </td>
+            <td><a class="link" [routerLink]="['/trainers', t.id, 'edit']">Edit</a></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (directory.loading()) {
+      <p class="empty" role="status">Loading trainers…</p>
+    } @else if (directory.error()) {
+      <p class="empty" role="alert">
+        {{ directory.error() }} <button class="link" (click)="directory.retry()">Retry</button>
+      </p>
+    } @else if (!directory.data().total) {
+      <p class="empty">No trainers match. Try another search or filter.</p>
+    }
+    <app-paginator
+      [total]="directory.data().total"
+      [pageSize]="service.pageSize()"
+      [page]="service.page()"
+      (pageChange)="service.page.set($event)"
+    />
+  </section>
+</div>
