@@ -1,0 +1,113 @@
+<div class="page directory">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Members</h1>
+
+      <p class="page-subtitle">Manage and view all registered members.</p>
+    </div>
+
+    <div class="actions">
+      <button class="btn" (click)="filterOpen.set(true)">
+        <app-icon name="filter" [size]="17" /> Filters
+      </button>
+
+      <button class="btn primary" (click)="add()">
+        <app-icon name="plus" [size]="18" /> Add Member
+      </button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input
+      class="input"
+      style="max-width: 360px"
+      #searchInput
+      placeholder="Search members..."
+      aria-label="Search members"
+      [value]="service.search()"
+      (input)="service.setSearch(searchInput.value)"
+    />
+    @if (service.branch() || service.status()) {
+      <span class="badge"
+        >{{ service.branch() || 'All branches' }} · {{ service.status() || 'All statuses' }}</span
+      ><button class="link" (click)="service.setFilters('', '')">Clear filters</button>
+    }
+  </div>
+  <section class="card table-wrap">
+    <table class="responsive-table">
+      <thead>
+        <tr>
+          <th>Member Name</th>
+          <th>ID</th>
+          <th>Status</th>
+          <th>Branch</th>
+          <th>Last Visit</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (m of directory.data().items; track m.id) {
+          <tr>
+            <td>
+              <a class="link" [routerLink]="['/members', m.id]"
+                ><span class="avatar" aria-hidden="true">{{ m.name.slice(0, 1) }}</span
+                ><span [innerHTML]="m.name | highlight: service.search()"></span
+              ></a>
+            </td>
+
+            <td data-label="ID">{{ m.id }}</td>
+
+            <td data-label="Status">
+              <app-status-badge [status]="m.status" />
+            </td>
+
+            <td data-label="Branch">{{ m.branch }}</td>
+
+            <td data-label="Last Visit">
+              {{ m.lastVisitDate ? m.lastVisitDate + ', ' + m.lastVisitTime?.slice(0, 5) : '—' }}
+            </td>
+
+            <td data-label="Actions">
+              <a class="link" [routerLink]="['/members', m.id]"> View </a>
+
+              @if (
+                m.status === 'Active' &&
+                !m.freeze &&
+                m.freezesUsed < m.maxFreezes &&
+                m.maxFreezeDays > 0
+              ) {
+                <a class="link" [routerLink]="['/members', m.id, 'freeze']"> Freeze </a>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (directory.loading()) {
+      <p class="empty" role="status">Loading members…</p>
+    } @else if (directory.error()) {
+      <p class="empty" role="alert">
+        {{ directory.error() }} <button class="link" (click)="directory.retry()">Retry</button>
+      </p>
+    } @else if (!directory.data().items.length) {
+      <div class="empty">No members found.</div>
+    }
+
+    <app-paginator
+      [total]="directory.data().total"
+      [pageSize]="service.pageSize()"
+      [page]="service.page()"
+      (pageChange)="service.page.set($event)"
+    />
+  </section>
+
+  <app-filter-dialog
+    [open]="filterOpen()"
+    [initialBranch]="service.branch()"
+    [initialStatus]="service.status()"
+    (close)="filterOpen.set(false)"
+    (filtersApplied)="service.setFilters($event.branch, $event.status)"
+  />
+</div>
