@@ -1,0 +1,97 @@
+<div class="page">
+  @if (record.loading()) {
+    <p role="status">Loading member…</p>
+  } @else if (record.error()) {
+    <p role="alert">
+      {{ record.error() }} <button class="link" (click)="record.retry()">Retry</button>
+    </p>
+  } @else if (member(); as m) {
+    <div class="page-header">
+      <div>
+        <a class="link" routerLink="/members">← All members</a>
+        <h1 class="page-title">Member profile</h1>
+      </div>
+      <button class="btn primary" (click)="editProfile(m)">Edit profile</button>
+    </div>
+    <div class="two-col">
+      <div class="grid">
+        <section class="card section-card">
+          <div class="row identity">
+            <div class="person">
+              <span class="avatar">{{ m.name[0] }}</span>
+              <div>
+                <h2>{{ m.name }}</h2>
+                <small>{{ m.id }}</small>
+              </div>
+            </div>
+            <app-status-badge [status]="m.status" />
+          </div>
+          <div class="contacts">
+            <div><small>Email</small>{{ m.email }}</div>
+            <div><small>Phone</small>{{ m.phone || 'Not provided' }}</div>
+            <div><small>Home branch</small>{{ m.branch }}</div>
+            <div><small>Joined</small>{{ m.joinedDate | date: 'mediumDate' }}</div>
+            <div><small>Address</small>{{ m.address || 'Not provided' }}</div>
+          </div>
+        </section>
+        <section class="card section-card">
+          <h2 class="section-title">Recent visits</h2>
+          @if (history.loading()) {
+            <p role="status">Loading visits…</p>
+          } @else if (history.error()) {
+            <p role="alert">
+              {{ history.error() }} <button class="link" (click)="history.retry()">Retry</button>
+            </p>
+          } @else {
+            @for (v of visits(); track v.id) {
+              <div class="row">
+                <span>{{ v.branch }}</span
+                ><span class="muted">{{ v.date | date: 'mediumDate' }} · {{ v.time }}</span>
+              </div>
+            } @empty {
+              <p class="muted">No visits recorded.</p>
+            }
+          }
+        </section>
+      </div>
+      <aside class="grid">
+        <section class="card section-card membership">
+          <small>Membership</small>
+          <h2>{{ m.planName || 'No plan assigned' }}</h2>
+          <div class="row">
+            <span>Plan price</span><b>{{ m.planPrice | currency }}</b>
+          </div>
+          <div class="row">
+            <span>End date</span><b>{{ m.planEndDate | date: 'mediumDate' }}</b>
+          </div>
+          @if (m.freeze; as freeze) {
+            <div class="row">
+              <span>Freeze starts</span
+              ><b>{{ freeze.startDate | date }} ({{ freeze.days }} days)</b>
+            </div>
+          } @else if (
+            m.status === 'Active' &&
+            m.planEndDate &&
+            m.freezesUsed < m.maxFreezes &&
+            m.maxFreezeDays > 0
+          ) {
+            <a class="btn" [routerLink]="['/members', m.id, 'freeze']">Freeze membership</a>
+          }
+        </section>
+        <section class="card section-card">
+          <h2 class="section-title">Plan usage</h2>
+          <div class="row">
+            <span>Freezes used</span><b>{{ m.freezesUsed }} / {{ m.maxFreezes }}</b>
+          </div>
+          <div class="row">
+            <span>Guest passes used</span><b>{{ m.guestPassesUsed }} / {{ m.guestPassQuota }}</b>
+          </div>
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <p class="empty">
+      Member not found. <a class="link" routerLink="/members">Return to members</a>
+    </p>
+  }
+</div>
