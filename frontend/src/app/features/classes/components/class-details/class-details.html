@@ -1,0 +1,176 @@
+<div class="page form-page">
+  <div class="page-header">
+    <div>
+      <a class="link" routerLink="/classes">← Back to Schedule</a>
+
+      <h1 class="page-title">
+        {{ isNew() ? 'Add New Class' : isView() ? 'Class Details' : 'Edit Class' }}
+      </h1>
+    </div>
+  </div>
+
+  <form appValidate ngNoForm (validSubmit)="save()" class="card section-card">
+    @if (!isView()) {
+      <p class="form-hint">Fields marked * are required.</p>
+    }
+    <div class="form-grid">
+      <div class="field">
+        <label for="class-details-name">Class Name *</label
+        ><input
+          id="class-details-name"
+          required
+          maxlength="100"
+          class="input"
+          [ngModel]="name()"
+          (ngModelChange)="name.set($event)"
+          [readonly]="isView()"
+        />
+      </div>
+
+      <div class="field">
+        <label for="class-details-branch">Branch *</label
+        ><select
+          id="class-details-branch"
+          required
+          class="select"
+          [ngModel]="branch()"
+          (ngModelChange)="branch.set($event)"
+          [disabled]="isView()"
+        >
+          <option>Downtown Branch</option>
+          <option>Uptown Branch</option>
+        </select>
+      </div>
+
+      <div class="field">
+        @if (options.loading()) {
+          <p role="status">Loading trainers…</p>
+        } @else if (options.error()) {
+          <p role="alert">
+            {{ options.error() }}
+            <button type="button" class="link" (click)="options.retry()">Retry</button>
+          </p>
+        }
+        <label for="class-details-trainer">Trainer / Instructor *</label
+        ><select
+          id="class-details-trainer"
+          required
+          class="select"
+          [ngModel]="trainer()"
+          (ngModelChange)="trainer.set($event)"
+          [disabled]="isView()"
+        >
+          <option value="">
+            {{ trainers().length ? 'Select a trainer' : 'No trainer selected' }}
+          </option>
+          @for (t of trainers(); track t.id) {
+            @if (t.isActive || trainer() === t.id) {
+              <option [value]="t.id">{{ t.name }} · {{ t.specialty }} · {{ t.branch }}</option>
+            }
+          }
+          @if (trainer() && !hasTrainer()) {
+            <option [value]="trainer()">{{ trainer() }} (previous trainer)</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="class-details-studio">Studio / Room *</label
+        ><input
+          id="class-details-studio"
+          required
+          maxlength="100"
+          class="input"
+          [ngModel]="studio()"
+          (ngModelChange)="studio.set($event)"
+          [readonly]="isView()"
+        />
+      </div>
+
+      <div class="field">
+        <label for="class-details-date">Date *</label
+        ><input
+          id="class-details-date"
+          required
+          [attr.min]="isNew() ? today : null"
+          class="input"
+          type="date"
+          [ngModel]="date()"
+          (ngModelChange)="date.set($event); scheduleError.set('')"
+          [disabled]="isView()"
+        />
+      </div>
+
+      <div class="field">
+        <label for="class-details-startTime">Start Time *</label
+        ><input
+          id="class-details-startTime"
+          required
+          class="input"
+          type="time"
+          [ngModel]="startTime()"
+          (ngModelChange)="startTime.set($event); scheduleError.set('')"
+          [disabled]="isView()"
+        />
+        @if (scheduleError()) {
+          <small role="alert" class="error">{{ scheduleError() }}</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="class-details-capacity">Capacity Limit *</label
+        ><input
+          id="class-details-capacity"
+          required
+          [min]="minimumCapacity()"
+          step="1"
+          class="input"
+          type="number"
+          [ngModel]="capacity()"
+          (ngModelChange)="capacity.set(+$event)"
+          [readonly]="isView()"
+        />
+      </div>
+
+      <div class="field">
+        <label for="class-details-duration">Duration *</label
+        ><select
+          id="class-details-duration"
+          required
+          class="select"
+          [ngModel]="duration()"
+          (ngModelChange)="duration.set(+$event)"
+          [disabled]="isView()"
+        >
+          <option [ngValue]="30">30 min</option>
+          <option [ngValue]="45">45 min</option>
+          <option [ngValue]="60">60 min</option>
+        </select>
+      </div>
+
+      <div class="field full">
+        <label for="class-details-description">Description</label
+        ><textarea
+          id="class-details-description"
+          maxlength="1000"
+          class="textarea"
+          [ngModel]="description()"
+          (ngModelChange)="description.set($event)"
+          [readonly]="isView()"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="btn" routerLink="/classes">{{ isView() ? 'Back' : 'Cancel' }}</a>
+      @if (isView()) {
+        <a class="btn primary" [routerLink]="['/classes', id, 'edit']">Edit details</a>
+      }
+      @if (!isView()) {
+        <button class="btn primary" type="submit">
+          {{ isNew() ? 'Schedule Class' : 'Save Changes' }}
+        </button>
+      }
+    </div>
+  </form>
+</div>
