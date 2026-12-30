@@ -78,9 +78,12 @@ Open [localhost:4200](http://localhost:4200). On an empty Identity store, select
 From the repository root, after installing the frontend dependencies, run
 
 ```sh
+npm --prefix frontend test
 npm --prefix frontend run build
 dotnet test backend/TitanFitnessApi.slnx --configuration Release
 ```
+
+[GitHub Actions](.github/workflows/ci.yml) builds and tests both applications on pushes and pull requests. Angular tests simulate API responses for staff sign-in, password recovery and class bookings. They run without a live API or mail account.
 
 ## Source snapshots
 
