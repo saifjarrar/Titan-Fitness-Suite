@@ -3,13 +3,17 @@
   <h1>Titan Fitness</h1>
   <p><strong>Gym operations for owners and front-desk teams</strong></p>
   <p>Check members in, fill the next class and see which memberships need attention.</p>
-  <p><a href="https://titan-fitness-vtbu.onrender.com/"><strong>Open live demo ↗</strong></a> &nbsp; · &nbsp; <a href="#product-tour">Product tour</a> &nbsp; · &nbsp; <a href="#architecture">Architecture</a> &nbsp; · &nbsp; <a href="#local-setup">Local setup</a></p>
+  <p><a href="https://titan-fitness-vtbu.onrender.com/?demo=1"><strong>Open live demo ↗</strong></a> &nbsp; · &nbsp; <a href="#product-tour">Product tour</a> &nbsp; · &nbsp; <a href="#architecture">Architecture</a> &nbsp; · &nbsp; <a href="#local-setup">Local setup</a></p>
   <p><kbd>Angular 20</kbd> &nbsp; <kbd>ASP.NET Core 10</kbd> &nbsp; <kbd>EF Core</kbd> &nbsp; <kbd>Neon PostgreSQL</kbd> &nbsp; <kbd>Docker</kbd></p>
 </div>
 
-[![Dashboard with daily check-ins, membership totals, weekly attendance and class occupancy](docs/screenshots/dashboard.png)](https://titan-fitness-vtbu.onrender.com/)
+[![Dashboard with daily check-ins, membership totals, weekly attendance and class occupancy](docs/screenshots/dashboard.png)](https://titan-fitness-vtbu.onrender.com/?demo=1)
 
-> **Demo access** · The Render site requires a staff account. Explore the screens below without signing in. All screenshots use fictional records in a local build of the portal.
+> **No login required.** Explore the gym with fictional records. The demo runs in your browser and never contacts the staff API.
+
+## Interactive demo
+
+[Launch the demo on Render](https://titan-fitness-vtbu.onrender.com/?demo=1) or [open it locally](http://localhost:4200/?demo=1) after starting Angular. Try a check-in or reserve the last seat in a class. Use fictional details only. Refresh to discard edits or choose **Exit demo** to return to the staff portal.
 
 ## Product tour
 
