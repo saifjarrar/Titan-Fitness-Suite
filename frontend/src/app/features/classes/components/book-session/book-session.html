@@ -31,6 +31,7 @@
               class="input"
               maxlength="150"
               placeholder="Name or ID · up to 30 matches"
+              [disabled]="pending()"
               #lookup
               (input)="options.search.set(lookup.value); selected.set('')"
             />
@@ -51,7 +52,7 @@
               #choice
               [value]="selected()"
               [disabled]="pending()"
-              (change)="selected.set(choice.value); message.set('')"
+              (change)="selected.set(choice.value)"
             >
               <option value="">Choose a member</option>
               @for (member of members(); track member.id) {
@@ -67,9 +68,6 @@
           }
           @if (hasBooking()) {
             <p class="error" role="alert">This member is already booked.</p>
-          }
-          @if (message()) {
-            <p class="error" role="alert">{{ message() }}</p>
           }
         }
         <div class="actions">
