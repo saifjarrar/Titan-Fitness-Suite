@@ -1,6 +1,6 @@
 import { memberOptions, apiQuery } from '../../../../core/services/api-query';
 import { finalize } from 'rxjs';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { FitnessClass } from '../../models/fitness-class.model';
@@ -21,11 +21,10 @@ export class BookSession {
     () => ({}),
     null,
   );
-  readonly session = this.record.data;
+  readonly confirmed = signal<FitnessClass | null>(null);
+  readonly session = computed(() => this.confirmed() ?? this.record.data());
   readonly members = this.options.data;
   readonly selected = signal('');
-  readonly message = signal('');
-  readonly confirmed = signal(false);
   readonly pending = signal(false);
   readonly reservations = apiQuery<string[]>(
     '/api/classes/' + encodeURIComponent(this.id ?? '') + '/bookings',
@@ -39,6 +38,7 @@ export class BookSession {
     const session = this.session();
     if (
       !session ||
+      this.booking.unavailable(session) ||
       this.confirmed() ||
       this.pending() ||
       this.hasBooking() ||
@@ -51,6 +51,6 @@ export class BookSession {
     this.booking
       .book(session.id, this.selected())
       .pipe(finalize(() => this.pending.set(false)))
-      .subscribe(() => this.confirmed.set(true));
+      .subscribe((updated) => this.confirmed.set(updated));
   }
 }
